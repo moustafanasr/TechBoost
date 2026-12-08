@@ -1,1 +1,1 @@
-(()=>{let mode='light';try{mode=localStorage.getItem('techboost-theme')||'light';}catch(e){}document.documentElement.dataset.theme=mode==='dark'?'dark':'light';})();
+(()=>{const root=document.documentElement;let mode=root.dataset.experience==='immersive'?'dark':'light';try{mode=localStorage.getItem('techboost-theme')||mode;}catch(e){}root.dataset.theme=mode==='dark'?'dark':'light';})();

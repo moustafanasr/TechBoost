@@ -1,0 +1,1 @@
+(()=>{let mode='light';try{mode=localStorage.getItem('techboost-theme')||'light';}catch(e){}document.documentElement.dataset.theme=mode==='dark'?'dark':'light';})();

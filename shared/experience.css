@@ -1,0 +1,4 @@
+/* Shared controls for both complete site experiences. */
+.experience-switch{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--panel);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}.experience-switch svg{width:17px;height:17px;flex:none}.experience-switch:hover{border-color:var(--accent)}.experience-switch:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.footer .experience-switch-footer{margin:0;color:var(--muted)}.footer .experience-switch-footer:hover{color:var(--cyan)}
+@media(max-width:1200px){.experience-switch span{display:none}.experience-switch{padding:8px;min-width:36px}.nav{gap:10px}}
+@media(max-width:380px){.nav .logo .brand-logo{width:130px}.nav{gap:7px}.experience-switch,.theme-toggle{min-width:34px;padding:6px}.menu-toggle{padding:7px 9px}}

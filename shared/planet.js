@@ -20,7 +20,7 @@ for(let y=0;y<S;y++)for(let x=0;x<S;x++){
  const lit=Math.max(0,nx*-.56+ny*.52+nz*.65),shade=.19+lit*.91, rim=Math.pow(1-nz,3)*(.35+lit*.65), spec=Math.pow(Math.max(0,nx*-.30+ny*.29+nz*.91),24)*.16;
  map.push([(y*S+x)*4,Math.floor(u),v*TW*3,shade,rim,spec,Math.min(255,Math.max(0,(1-Math.sqrt(r2))*(S/2)*255))]);
 }
-let width=0,height=0,visible=true,frame=0,last=0,angle=.12,px=0,py=0,tx=0,ty=0;
+let motionPaused=false,width=0,height=0,visible=true,frame=0,last=0,angle=.12,px=0,py=0,tx=0,ty=0;
 function size(){const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(devicePixelRatio||1,1.6);width=rect.width;height=rect.height;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
 function rings(cx,cy,r,front){ctx.save();ctx.translate(cx,cy);ctx.rotate(-.27+px*.07);const colors=['#a98ad1','#f3dba0','#bd8e44','#f5ddad','#7b569f','#e8b86b'];for(let j=0;j<17;j++){const rad=r*(1.15+j*.034);ctx.beginPath();ctx.ellipse(0,0,rad,rad*(.32+py*.025),0,front?0:Math.PI,front?Math.PI:TAU);ctx.lineWidth=r*(j%4===0?.027:.009);ctx.globalAlpha=(j%4===0?.62:.32)*(front?1:.7);ctx.strokeStyle=colors[j%colors.length];ctx.stroke();}ctx.restore();}
 function draw(){if(!width||!height)return;const cx=width*.5,cy=height*.49,r=Math.min(width,height)*.29;ctx.clearRect(0,0,width,height);
@@ -30,8 +30,8 @@ function draw(){if(!width||!height)return;const cx=width*.5,cy=height*.49,r=Math
  for(const m of map){const [i,u,v,shade,rim,spec,alpha]=m;const k=v+(((u+shift)%TW+TW)%TW)*3;pixels[i]=Math.min(255,texture[k]*shade+rim*97+spec*255);pixels[i+1]=Math.min(255,texture[k+1]*shade+rim*70+spec*216);pixels[i+2]=Math.min(255,texture[k+2]*shade+rim*160+spec*210);pixels[i+3]=alpha;}
  tc.putImageData(img,0,0);ctx.drawImage(temp,cx-r,cy-r,r*2,r*2);rings(cx,cy,r,true);stage.classList.add('is-live');
 }
-function tick(now){frame=0;if(!visible||document.hidden||reduced.matches)return;if(now-last>=40){const dt=last?Math.min(now-last,100):40;last=now;angle=(angle+dt*.000027)%1;px+=(tx-px)*.1;py+=(ty-py)*.1;draw();}frame=requestAnimationFrame(tick);}
-function sync(){if(frame){cancelAnimationFrame(frame);frame=0;}last=0;if(visible&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(tick);else if(visible)draw();}
+function tick(now){frame=0;if(!visible||document.hidden||reduced.matches||motionPaused)return;if(now-last>=40){const dt=last?Math.min(now-last,100):40;last=now;angle=(angle+dt*.000027)%1;px+=(tx-px)*.1;py+=(ty-py)*.1;draw();}frame=requestAnimationFrame(tick);}
+function sync(){if(frame){cancelAnimationFrame(frame);frame=0;}last=0;if(visible&&!document.hidden&&!reduced.matches&&!motionPaused)frame=requestAnimationFrame(tick);else if(visible)draw();}
 if('ResizeObserver'in window)new ResizeObserver(size).observe(stage);else window.addEventListener('resize',size);if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{rootMargin:'80px'}).observe(stage);
-stage.addEventListener('pointermove',e=>{if(reduced.matches||e.pointerType==='touch')return;const b=stage.getBoundingClientRect();tx=(e.clientX-b.left)/b.width*2-1;ty=(e.clientY-b.top)/b.height*2-1;});stage.addEventListener('pointerleave',()=>{tx=ty=0;});document.addEventListener('visibilitychange',sync);if(reduced.addEventListener)reduced.addEventListener('change',sync);size();sync();
+stage.addEventListener('pointermove',e=>{if(reduced.matches||e.pointerType==='touch')return;const b=stage.getBoundingClientRect();tx=(e.clientX-b.left)/b.width*2-1;ty=(e.clientY-b.top)/b.height*2-1;});stage.addEventListener('pointerleave',()=>{tx=ty=0;});document.addEventListener('visibilitychange',sync);if(reduced.addEventListener)reduced.addEventListener('change',sync);document.addEventListener('tb:hero-motion',e=>{motionPaused=!e.detail.playing;sync();});size();sync();
 })();
